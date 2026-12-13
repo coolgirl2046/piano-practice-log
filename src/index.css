@@ -13,6 +13,9 @@
   --done: #2f7d4f;
   --radius: 12px;
   --staff-strong: rgb(31 27 22 / 0.18);
+  --key-white: #fffdf8;
+  --key-black: #1f1b16;
+  --key-line: #d8d0c2;
   font-family: 'Noto Sans KR', system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -27,21 +30,43 @@
   --accent-contrast: #1a140c;
   --danger: #f2827a;
   --staff-strong: rgb(241 236 228 / 0.18);
+  --key-white: #e9e3d8;
+  --key-black: #0d0b08;
+  --key-line: #8f8678;
 }
 
 * { box-sizing: border-box; }
+
+/* 음악 기호는 반드시 Noto Music 글꼴로 (없으면 네모 상자로 깨짐) */
+.music, .header__clef, .state__glyph, .staff__clef, .staff__rest { font-family: 'Noto Music', serif; font-style: normal; }
 body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
 a { color: inherit; }
 
 /* ===== 레이아웃 ===== */
 .app { min-height: 100vh; display: flex; flex-direction: column; }
+.header-wrap { position: sticky; top: 0; z-index: 10; }
 .header {
   display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
   padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border);
-  background: var(--surface); position: sticky; top: 0; z-index: 10;
+  background: var(--surface);
 }
 .header__logo { font-family: 'Noto Serif KR', serif; font-weight: 700; text-decoration: none; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 0.3rem; }
 .header__clef { font-size: 1.6rem; line-height: 1; color: var(--accent); }
+.keys {
+  /* 피아노 건반 띠: 흰건반(20px) 7개 = 한 옥타브(140px)를 반복하고, 그 위에 검은건반 5개를 겹친다 */
+  height: 30px; width: 100%;
+  background:
+    linear-gradient(to right,
+      transparent 0 14px, var(--key-black) 14px 26px,
+      transparent 26px 34px, var(--key-black) 34px 46px,
+      transparent 46px 74px, var(--key-black) 74px 86px,
+      transparent 86px 94px, var(--key-black) 94px 106px,
+      transparent 106px 114px, var(--key-black) 114px 126px,
+      transparent 126px 140px) 0 0 / 140px 62% repeat-x,
+    linear-gradient(to bottom, transparent 75%, rgb(0 0 0 / 0.05)),
+    repeating-linear-gradient(to right, var(--key-line) 0 1px, var(--key-white) 1px 20px);
+  border-bottom: 1px solid var(--key-line);
+}
 .nav { display: flex; gap: 0.25rem; flex: 1; flex-wrap: wrap; }
 .nav__link { text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 999px; color: var(--muted); }
 .nav__link:hover { color: var(--text); }
@@ -88,9 +113,20 @@ a { color: inherit; }
 /* ===== 목록 ===== */
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .toolbar { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1rem 0 1.5rem; }
-.filter { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-.filter__btn { font: inherit; padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
-.filter__btn.is-active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.filter { display: flex; gap: 0; flex-wrap: wrap; padding: 0 0 4px; }
+.filter__btn {
+  /* 필터 버튼을 흰 건반처럼: 세로로 긴 사각형, 아래만 둥글고, 누르면 살짝 내려간다 */
+  font: inherit; font-size: 0.9rem; min-width: 64px; padding: 1.4rem 0.8rem 0.5rem;
+  border: 1px solid var(--key-line); border-top: 3px solid var(--key-black); margin-left: -1px;
+  border-radius: 0 0 6px 6px; background: var(--key-white); color: #1f1b16; cursor: pointer;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.06), 0 2px 0 var(--key-line);
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+.filter__btn:hover { background: color-mix(in srgb, var(--key-white) 85%, var(--accent)); }
+.filter__btn.is-active {
+  background: color-mix(in srgb, var(--key-white) 70%, var(--accent)); transform: translateY(3px);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08), 0 0 0 var(--key-line); font-weight: 700;
+}
 .search { flex: 1; min-width: 200px; font: inherit; padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .summary { color: var(--muted); margin: 0 0 1rem; }
 .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
@@ -162,6 +198,8 @@ a { color: inherit; }
 .staff__stem { stroke: var(--accent); stroke-width: 1.6; }
 .staff__value { font-size: 11px; fill: var(--muted); text-anchor: middle; }
 .staff__rest { font-size: 26px; fill: var(--muted); text-anchor: middle; }
+.staff__goal { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.7; }
+.staff__goal-label { font-size: 10px; fill: var(--accent); text-anchor: end; }
 .staff__day { font-size: 12px; fill: var(--muted); text-anchor: middle; }
 
 /* ===== 레퍼토리 ===== */

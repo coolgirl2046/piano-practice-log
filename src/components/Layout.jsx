@@ -14,6 +14,7 @@ export default function Layout() {
   const { theme, toggleTheme } = useTheme()
   return (
     <div className="app">
+      <div className="header-wrap">
       <header className="header">
         <NavLink to="/" className="header__logo">
           <span className="header__clef" aria-hidden="true">𝄞</span> Practice Log
@@ -29,6 +30,8 @@ export default function Layout() {
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>
       </header>
+      <div className="keys" aria-hidden="true" />
+      </div>
       <main className="main">
         <Outlet />
       </main>
