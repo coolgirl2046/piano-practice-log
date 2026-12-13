@@ -4,8 +4,8 @@
 "버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기" 미션 결과물이며,
 미션 1 포트폴리오 [From Music to AI](https://coolgirl2046.github.io)와 이어지는 작업입니다.
 
-- 배포 URL: _(배포 후 입력)_
-- 소스 코드: _(GitHub 레포 URL 입력)_
+- 배포 URL: https://piano-practice-log.vercel.app
+- 소스 코드: https://github.com/coolgirl2046/piano-practice-log
 
 ## 기술 스택
 
@@ -22,7 +22,7 @@
 
 ```bash
 # 1. 코드 받기
-git clone <이 레포 URL>
+git clone https://github.com/coolgirl2046/piano-practice-log.git
 cd piano-practice-log
 
 # 2. 패키지 설치
