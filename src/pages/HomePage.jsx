@@ -24,8 +24,9 @@ export default function HomePage() {
   return (
     <section>
       <div className="hero">
-        <h1 className="page-title">오늘도 한 마디씩</h1>
+        {/* 제목 자리에 명언이 들어가고, 들어올 때마다 바뀐다 */}
         <QuoteBlock />
+        <p className="hero__desc muted">피아노 연습 시간을 기록하고, 곡별 진도를 한눈에 확인해요.</p>
         <Link to="/practices/new" className="btn btn--primary">
           + 오늘 연습 기록하기
         </Link>

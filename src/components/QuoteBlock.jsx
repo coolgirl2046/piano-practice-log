@@ -10,7 +10,9 @@ export default function QuoteBlock({ quotes = QUOTES }) {
 
   return (
     <figure className="quote">
-      <blockquote className="quote__text">“{quote.text}”</blockquote>
+      <blockquote className="quote__text">
+        <h1>“{quote.text}”</h1>
+      </blockquote>
       <figcaption className="quote__author">
         — {quote.author}
         {quote.source && <span className="quote__source"> ({quote.source})</span>}

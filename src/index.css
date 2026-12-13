@@ -223,8 +223,10 @@ a { color: inherit; }
 .piece__sessions em { font-family: 'Noto Serif KR', Georgia, serif; font-weight: 700; color: var(--accent); }
 
 /* ===== 명언 ===== */
-.quote { margin: 0 0 1.25rem; }
-.quote__text { margin: 0; font-family: 'Noto Serif KR', serif; font-size: 1.15rem; line-height: 1.7; }
+.quote { margin: 0 0 1rem; }
+.quote__text { margin: 0; }
+.quote__text h1 { margin: 0; font-family: 'Noto Serif KR', serif; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.45; word-break: keep-all; }
+.hero__desc { margin: 0 0 1rem; }
 .quote__author { margin-top: 0.35rem; color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .quote__source { font-size: 0.8rem; }
 .quote__next { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.7rem; font: inherit; font-size: 0.8rem; color: var(--accent); cursor: pointer; }
