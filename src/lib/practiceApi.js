@@ -1,48 +1,61 @@
-// Supabase와 직접 대화하는 함수들만 모아 둔 곳 (화면 코드와 분리)
-import { supabase, isSupabaseConfigured } from './supabase'
+// Firestore와 직접 대화하는 함수들만 모아 둔 곳 (화면 코드와 분리)
+// 페이지와 훅은 이 함수들만 부르므로, 저장소를 바꿔도 이 파일만 고치면 된다
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  updateDoc,
+} from 'firebase/firestore'
+import { db, isFirebaseConfigured } from './firebase'
 
-const TABLE = 'practices'
+const COLLECTION = 'practices'
 
-function ensureClient() {
-  if (!isSupabaseConfigured) {
-    throw new Error(
-      'Supabase 환경변수(VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)가 설정되지 않았습니다.',
-    )
+function ensureDb() {
+  if (!isFirebaseConfigured) {
+    throw new Error('Firebase 환경변수(VITE_FIREBASE_...)가 설정되지 않았습니다.')
   }
-  return supabase
+  return db
 }
 
-// Supabase는 실패해도 throw 하지 않고 { error } 를 돌려주므로, 여기서 throw로 바꿔 준다
-function unwrap({ data, error }) {
-  if (error) throw new Error(error.message)
-  return data
+// Firestore 문서 → 화면에서 쓰기 좋은 평범한 객체 { id, title, ... }
+function toPractice(snapshot) {
+  const { createdAt, ...data } = snapshot.data()
+  return { id: snapshot.id, ...data, createdAtMs: createdAt?.toMillis?.() ?? 0 }
 }
 
 export async function fetchPractices() {
-  const res = await ensureClient()
-    .from(TABLE)
-    .select('*')
-    .order('practiced_on', { ascending: false })
-    .order('id', { ascending: false })
-  return unwrap(res)
+  const snap = await getDocs(collection(ensureDb(), COLLECTION))
+  // 최신 날짜 먼저, 같은 날짜면 나중에 만든 것 먼저
+  return snap.docs
+    .map(toPractice)
+    .sort(
+      (a, b) =>
+        b.practiced_on.localeCompare(a.practiced_on) || b.createdAtMs - a.createdAtMs,
+    )
 }
 
 export async function fetchPractice(id) {
-  const res = await ensureClient().from(TABLE).select('*').eq('id', id).maybeSingle()
-  return unwrap(res) // 없으면 null
+  const snap = await getDoc(doc(ensureDb(), COLLECTION, id))
+  return snap.exists() ? toPractice(snap) : null // 없으면 null
 }
 
 export async function createPractice(values) {
-  const res = await ensureClient().from(TABLE).insert(values).select().single()
-  return unwrap(res)
+  const ref = await addDoc(collection(ensureDb(), COLLECTION), {
+    ...values,
+    createdAt: serverTimestamp(),
+  })
+  return { id: ref.id, ...values }
 }
 
 export async function updatePractice(id, values) {
-  const res = await ensureClient().from(TABLE).update(values).eq('id', id).select().single()
-  return unwrap(res)
+  await updateDoc(doc(ensureDb(), COLLECTION, id), values)
+  return { id, ...values }
 }
 
 export async function deletePractice(id) {
-  const res = await ensureClient().from(TABLE).delete().eq('id', id)
-  unwrap(res)
+  await deleteDoc(doc(ensureDb(), COLLECTION, id))
 }

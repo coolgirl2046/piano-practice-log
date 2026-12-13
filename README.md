@@ -14,7 +14,7 @@
 | UI | React 19 (JavaScript) |
 | 빌드 도구 | Vite |
 | 라우팅 | React Router |
-| 백엔드(DB) | Supabase (PostgreSQL) |
+| 백엔드(DB) | Firebase Cloud Firestore |
 | 스타일 | 순수 CSS (CSS 변수로 라이트/다크 테마) |
 | 배포 | Vercel |
 
@@ -30,17 +30,17 @@ npm install
 
 # 3. 환경변수 파일 만들기 (.env.example 을 복사한 뒤 값 채우기)
 cp .env.example .env
-#   VITE_SUPABASE_URL=...
-#   VITE_SUPABASE_ANON_KEY=...
+#   VITE_FIREBASE_API_KEY=... 등 6개 값
 
 # 4. 개발 서버 실행 → http://localhost:5173
 npm run dev
 ```
 
-Supabase 테이블은 `supabase/schema.sql` 을 Supabase 대시보드 **SQL Editor**에서 실행하면 만들어집니다.
+Firebase 콘솔에서 Firestore Database를 만든 뒤, **규칙(Rules)** 탭에 `firestore.rules` 내용을 붙여넣고 게시합니다.
+`practices` 컬렉션은 앱에서 첫 기록을 저장할 때 자동으로 생깁니다.
 
 > `.env` 는 `.gitignore` 에 포함되어 있어 GitHub에 올라가지 않습니다.
-> 배포 시에는 Vercel 대시보드 → Settings → Environment Variables 에 같은 두 값을 등록합니다.
+> 배포 시에는 Vercel 대시보드 → Settings → Environment Variables 에 같은 6개 값을 등록합니다.
 
 ## 라우트 (7개)
 
@@ -54,9 +54,9 @@ Supabase 테이블은 `supabase/schema.sql` 을 Supabase 대시보드 **SQL Edit
 | `/about` | 소개 |
 | `*` | 404 Not Found |
 
-## 핵심 데이터: `practices` 테이블
+## 핵심 데이터: Firestore `practices` 컬렉션
 
-| 컬럼 | 의미 |
+| 필드 | 의미 |
 | --- | --- |
 | `title` | 곡명 (필수) |
 | `composer` | 작곡가 (필수, 편곡자는 "바흐 (부조니 편곡)"처럼 함께 적음) |
@@ -64,6 +64,7 @@ Supabase 테이블은 `supabase/schema.sql` 을 Supabase 대시보드 **SQL Edit
 | `practiced_on` | 연습 날짜 |
 | `status` | 진도: `started`(시작) / `practicing`(연습 중) / `done`(완성) |
 | `memo` | 메모 (선택) |
+| `createdAt` | 생성 시각 (서버 시간, 같은 날짜 정렬용) |
 
 ## 폴더 구조
 
@@ -72,7 +73,7 @@ src/
 ├─ pages/        # 라우트 하나 = 페이지 하나 (데이터를 불러오고 화면을 조립)
 ├─ components/   # 재사용 UI 컴포넌트 (props로만 동작)
 ├─ hooks/        # 커스텀 훅: usePractices, usePracticeDetail
-├─ lib/          # Supabase 연결, API 함수, 검증/포맷 같은 순수 함수
+├─ lib/          # Firebase 연결, API 함수, 검증/포맷 같은 순수 함수
 └─ context/      # 전역 상태: 테마, 알림(토스트)
 ```
 
@@ -108,7 +109,7 @@ src/
 ## useEffect와 데이터 요청
 
 `usePracticeDetail(id)` 안의 `useEffect`는 **화면이 처음 나타날 때**, 그리고 **주소의 `id`가 바뀔 때** 실행됩니다.
-실행되면 `loading=true` → Supabase 요청 → 성공 시 `practice` 저장 / 실패 시 `error` 저장 → `loading=false` 순서로
+실행되면 `loading=true` → Firestore 요청 → 성공 시 `practice` 저장 / 실패 시 `error` 저장 → `loading=false` 순서로
 상태가 바뀌고, 페이지는 이 상태에 따라 `Loading` / `ErrorState` / `EmptyState` / 실제 내용 중 하나를 그립니다.
 
 ## 미션 1(바닐라 JS)과 비교
@@ -118,7 +119,7 @@ src/
 | 화면 갱신 | `innerHTML`, `classList`로 DOM을 **직접** 수정 | state만 바꾸면 React가 화면을 **알아서** 다시 그림 |
 | 로딩/에러/빈 상태 | 함수 안에서 if문으로 HTML 문자열 교체 | `Loading`·`ErrorState`·`EmptyState` 컴포넌트로 통일 |
 | 페이지 | 한 페이지 + 스크롤 섹션 | React Router로 7개 라우트, 새로고침 없이 전환 |
-| 데이터 | GitHub API **읽기만** | Supabase로 **등록/조회/수정/삭제** |
+| 데이터 | GitHub API **읽기만** | Firestore로 **등록/조회/수정/삭제** |
 | 다크모드 | 버튼 이벤트에서 직접 클래스 토글 | `ThemeContext` 전역 상태 → `data-theme` 반영 |
 
 ## 보너스 과제

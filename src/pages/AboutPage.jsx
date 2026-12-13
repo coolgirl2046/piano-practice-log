@@ -10,7 +10,7 @@ export default function AboutPage() {
       <ul>
         <li>React + Vite</li>
         <li>React Router (페이지 이동)</li>
-        <li>Supabase (데이터 저장)</li>
+        <li>Firebase Firestore (데이터 저장)</li>
         <li>Vercel (배포)</li>
       </ul>
       <p className="muted">
