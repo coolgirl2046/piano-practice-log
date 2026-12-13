@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import { usePractices } from '../hooks/usePractices'
+import QuoteBlock from '../components/QuoteBlock'
 import StatCard from '../components/StatCard'
 import PracticeList from '../components/PracticeList'
 import Loading from '../components/Loading'
@@ -24,7 +25,7 @@ export default function HomePage() {
     <section>
       <div className="hero">
         <h1 className="page-title">오늘도 한 마디씩</h1>
-        <p className="muted">피아노 연습 시간을 기록하고, 곡별 진도를 한눈에 확인해요.</p>
+        <QuoteBlock />
         <Link to="/practices/new" className="btn btn--primary">
           + 오늘 연습 기록하기
         </Link>

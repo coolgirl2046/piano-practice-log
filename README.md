@@ -49,7 +49,10 @@ Firebase 콘솔에서 Firestore Database를 만든 뒤, **규칙(Rules)** 탭에
 - **진도 = 셈여림**: 시작 `pp` → 연습 중 `mf` → 완성 `ff`. 곡이 점점 "커지는" 과정을 크레셴도(`pp < mf < ff`)로 표시
 - **이번 주 연습 악보**: 최근 7일 연습 시간을 오선지 위 음표 높이로 표현, 쉰 날은 쉼표(𝄽)
 - **레퍼토리 화면**: 같은 곡의 여러 연습 기록을 곡 단위로 묶어 누적 시간·연습 횟수·진도 흐름을 보여줌
+- **흑백 건반 팔레트**: 색은 흰건반·검은건반 두 가지만. 진도 배지도 흰건반(테두리) → 회색 → 검은건반(꽉 참)으로 채워짐. 빨강은 오류 표시에만 사용
+- **피아노 건반 UI**: 메뉴 아래 건반 띠, 진도 필터는 누르면 눌려 들어가는 건반 모양
 - **마디 디자인**: 카드 왼쪽은 세로줄, 완성한 곡은 악보 끝의 겹세로줄처럼 표시
+- **연습 명언**: 홈에 들어올 때마다 다른 명언 (예: "아주 천천히 연습하면, 아주 빠르게 발전합니다." — 슈테판 헬러, 이시도르 필리프 인용)
 - **상태 문구**: 로딩은 "조율 중", 빈 상태는 "쉼표뿐", 404는 "빈 마디"
 
 ## 라우트 (8개)
@@ -88,12 +91,12 @@ src/
 └─ context/      # 전역 상태: 테마, 알림(토스트)
 ```
 
-### 재사용 컴포넌트 (16개)
+### 재사용 컴포넌트 (17개)
 
 `Button`(variant, loading) · `FormField`(label, error, as) · `Loading`(message) · `ErrorState`(message, onRetry) ·
 `EmptyState`(message, action) · `StatusBadge`(status) · `StatusFilter`(value, onChange) · `SearchInput`(value, onChange) ·
 `StatCard`(label, value) · `PracticeCard`(practice) · `PracticeList`(practices) · `PracticeForm`(initialValues, onSubmit) ·
-`Toast`(message, type) · `WeeklyStaff`(days) · `RepertoireItem`(piece) · `Layout`(공통 헤더/네비게이션)
+`Toast`(message, type) · `WeeklyStaff`(days) · `QuoteBlock`(quotes) · `RepertoireItem`(piece) · `Layout`(공통 헤더/네비게이션)
 
 **쪼갠 기준**: ① 두 군데 이상에서 쓰이는가 ② 데이터를 몰라도 props만으로 그릴 수 있는가.
 그래서 "데이터를 불러오는 일"은 페이지와 훅이, "그리는 일"은 컴포넌트가 맡습니다.
@@ -117,7 +120,8 @@ src/
 3. 저장/삭제 성공 → 화면 하단 알림(토스트) 표시 후 페이지 이동
 4. 테마 버튼 클릭 → 전체 색상 라이트/다크 전환
 5. 제출 시작 → 버튼 비활성화 + 스피너 + "저장 중…"
-6. 레퍼토리 "회차 보기" 클릭 → 그 곡의 연습 기록 목록 펼침/접힘
+6. 홈 "다른 문구 ↻" 클릭 → 연습 명언이 다른 문구로 바뀜
+7. 레퍼토리 "회차 보기" 클릭 → 그 곡의 연습 기록 목록 펼침/접힘
 
 ## useEffect와 데이터 요청
 

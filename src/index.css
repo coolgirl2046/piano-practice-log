@@ -1,38 +1,39 @@
 /* ===== 색상 변수 (라이트/다크) ===== */
 :root {
-  --bg: #faf7f2;
+  /* 흑백 피아노 건반 팔레트: 흰건반(아이보리 화이트) + 검은건반(잉크 블랙), 빨강은 오류에만 */
+  --bg: #f4f3f0;
   --surface: #ffffff;
-  --text: #1f1b16;
-  --muted: #6b645b;
-  --border: #e6e0d6;
-  --accent: #8a5a2b;
+  --text: #111111;
+  --muted: #6a6a6a;
+  --border: #dcdcdc;
+  --accent: #111111;
   --accent-contrast: #ffffff;
   --danger: #b3261e;
-  --started: #6d6a8f;
-  --practicing: #b07a1f;
-  --done: #2f7d4f;
-  --radius: 12px;
-  --staff-strong: rgb(31 27 22 / 0.18);
-  --key-white: #fffdf8;
-  --key-black: #1f1b16;
-  --key-line: #d8d0c2;
+  --done: #111111;
+  --radius: 10px;
+  --staff-strong: rgb(17 17 17 / 0.2);
+  --key-white: #ffffff;
+  --key-black: #111111;
+  --key-line: #cfcfcf;
   font-family: 'Noto Sans KR', system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
 }
 [data-theme='dark'] {
-  --bg: #15130f;
-  --surface: #1f1c17;
-  --text: #f1ece4;
-  --muted: #a69d90;
-  --border: #353029;
-  --accent: #d9a566;
-  --accent-contrast: #1a140c;
+  /* 다크 모드 = 검은건반이 주인공 */
+  --bg: #0b0b0b;
+  --surface: #171717;
+  --text: #f2f2f2;
+  --muted: #9a9a9a;
+  --border: #2e2e2e;
+  --accent: #f2f2f2;
+  --accent-contrast: #111111;
   --danger: #f2827a;
-  --staff-strong: rgb(241 236 228 / 0.18);
-  --key-white: #e9e3d8;
-  --key-black: #0d0b08;
-  --key-line: #8f8678;
+  --done: #f2f2f2;
+  --staff-strong: rgb(242 242 242 / 0.2);
+  --key-white: #e8e8e8;
+  --key-black: #050505;
+  --key-line: #777777;
 }
 
 * { box-sizing: border-box; }
@@ -118,14 +119,15 @@ a { color: inherit; }
   /* 필터 버튼을 흰 건반처럼: 세로로 긴 사각형, 아래만 둥글고, 누르면 살짝 내려간다 */
   font: inherit; font-size: 0.9rem; min-width: 64px; padding: 1.4rem 0.8rem 0.5rem;
   border: 1px solid var(--key-line); border-top: 3px solid var(--key-black); margin-left: -1px;
-  border-radius: 0 0 6px 6px; background: var(--key-white); color: #1f1b16; cursor: pointer;
+  border-radius: 0 0 6px 6px; background: var(--key-white); color: #111; cursor: pointer;
   box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.06), 0 2px 0 var(--key-line);
   transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
 }
-.filter__btn:hover { background: color-mix(in srgb, var(--key-white) 85%, var(--accent)); }
+.filter__btn:hover { background: #f0f0f0; }
 .filter__btn.is-active {
-  background: color-mix(in srgb, var(--key-white) 70%, var(--accent)); transform: translateY(3px);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08), 0 0 0 var(--key-line); font-weight: 700;
+  /* 선택된 건반은 검은건반처럼 */
+  background: var(--key-black); color: #fff; border-color: var(--key-black); transform: translateY(3px);
+  box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.15); font-weight: 700;
 }
 .search { flex: 1; min-width: 200px; font: inherit; padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .summary { color: var(--muted); margin: 0 0 1rem; }
@@ -147,9 +149,9 @@ a { color: inherit; }
 /* ===== 배지 ===== */
 .badge { display: inline-flex; align-items: baseline; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: 999px; color: #fff; }
 .badge__dynamic { font-family: 'Noto Serif KR', Georgia, serif; font-style: italic; font-size: 0.95rem; letter-spacing: -0.02em; }
-.badge--started { background: var(--started); }
-.badge--practicing { background: var(--practicing); }
-.badge--done { background: var(--done); }
+.badge--started { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); } /* 흰건반: 테두리만 */
+.badge--practicing { background: var(--muted); color: #fff; }                          /* 회색: 반쯤 */
+.badge--done { background: var(--text); color: var(--surface); }                         /* 검은건반: 꽉 참 */
 
 /* ===== 상세 ===== */
 .detail__head { display: flex; gap: 0.75rem; align-items: center; margin: 1rem 0 0.5rem; }
@@ -219,3 +221,11 @@ a { color: inherit; }
 .piece__sessions a { text-decoration: none; }
 .piece__sessions a:hover { text-decoration: underline; }
 .piece__sessions em { font-family: 'Noto Serif KR', Georgia, serif; font-weight: 700; color: var(--accent); }
+
+/* ===== 명언 ===== */
+.quote { margin: 0 0 1.25rem; }
+.quote__text { margin: 0; font-family: 'Noto Serif KR', serif; font-size: 1.15rem; line-height: 1.7; }
+.quote__author { margin-top: 0.35rem; color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.quote__source { font-size: 0.8rem; }
+.quote__next { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.7rem; font: inherit; font-size: 0.8rem; color: var(--accent); cursor: pointer; }
+.quote__next:hover { border-color: var(--accent); }
