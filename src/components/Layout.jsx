@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext'
 const links = [
   { to: '/', label: '홈', end: true },
   { to: '/practices', label: '연습 기록', end: true },
+  { to: '/repertoire', label: '레퍼토리' },
   { to: '/practices/new', label: '새 기록' },
   { to: '/about', label: '소개' },
 ]
@@ -15,7 +16,7 @@ export default function Layout() {
     <div className="app">
       <header className="header">
         <NavLink to="/" className="header__logo">
-          🎹 Practice Log
+          <span className="header__clef" aria-hidden="true">𝄞</span> Practice Log
         </NavLink>
         <nav className="nav">
           {links.map((l) => (

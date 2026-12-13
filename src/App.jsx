@@ -6,6 +6,7 @@ import PracticeListPage from './pages/PracticeListPage'
 import PracticeDetailPage from './pages/PracticeDetailPage'
 import PracticeNewPage from './pages/PracticeNewPage'
 import PracticeEditPage from './pages/PracticeEditPage'
+import RepertoirePage from './pages/RepertoirePage'
 import AboutPage from './pages/AboutPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/practices/new" element={<PracticeNewPage />} />
         <Route path="/practices/:id" element={<PracticeDetailPage />} />
         <Route path="/practices/:id/edit" element={<PracticeEditPage />} />
+        <Route path="/repertoire" element={<RepertoirePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

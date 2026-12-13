@@ -5,7 +5,7 @@ import StatusBadge from './StatusBadge'
 // [보너스] React.memo: 같은 practice가 들어오면 검색어를 칠 때 이 카드는 다시 그리지 않는다
 function PracticeCard({ practice }) {
   return (
-    <Link to={`/practices/${practice.id}`} className="card">
+    <Link to={`/practices/${practice.id}`} className={`card card--${practice.status}`}>
       <div className="card__top">
         <StatusBadge status={practice.status} />
         <span className="card__date">{practice.practiced_on}</span>

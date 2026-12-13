@@ -42,15 +42,26 @@ Firebase 콘솔에서 Firestore Database를 만든 뒤, **규칙(Rules)** 탭에
 > `.env` 는 `.gitignore` 에 포함되어 있어 GitHub에 올라가지 않습니다.
 > 배포 시에는 Vercel 대시보드 → Settings → Environment Variables 에 같은 6개 값을 등록합니다.
 
-## 라우트 (7개)
+## 이 앱만의 컨셉: 연습 기록을 "악보"처럼
+
+음악 전공자의 시선으로, 흔한 카드 게시판 대신 악보의 언어로 데이터를 보여줍니다.
+
+- **진도 = 셈여림**: 시작 `pp` → 연습 중 `mf` → 완성 `ff`. 곡이 점점 "커지는" 과정을 크레셴도(`pp < mf < ff`)로 표시
+- **이번 주 연습 악보**: 최근 7일 연습 시간을 오선지 위 음표 높이로 표현, 쉰 날은 쉼표(𝄽)
+- **레퍼토리 화면**: 같은 곡의 여러 연습 기록을 곡 단위로 묶어 누적 시간·연습 횟수·진도 흐름을 보여줌
+- **마디 디자인**: 카드 왼쪽은 세로줄, 완성한 곡은 악보 끝의 겹세로줄처럼 표시
+- **상태 문구**: 로딩은 "조율 중", 빈 상태는 "쉼표뿐", 404는 "빈 마디"
+
+## 라우트 (8개)
 
 | 주소 | 화면 |
 | --- | --- |
-| `/` | 홈: 총 연습 시간·곡 수 통계, 최근 기록 3개 |
+| `/` | 홈: 통계, 이번 주 연습 오선 그래프, 최근 기록 3개 |
 | `/practices` | 목록: 진도 필터, 곡명/작곡가 검색, 합계 시간 |
 | `/practices/new` | 새 기록 등록 폼 |
 | `/practices/:id` | 상세 + 삭제 |
 | `/practices/:id/edit` | 수정 폼 |
+| `/repertoire` | 곡별 레퍼토리: 누적 시간, 진도 흐름, 회차 펼치기 |
 | `/about` | 소개 |
 | `*` | 404 Not Found |
 
@@ -77,12 +88,12 @@ src/
 └─ context/      # 전역 상태: 테마, 알림(토스트)
 ```
 
-### 재사용 컴포넌트 (14개)
+### 재사용 컴포넌트 (16개)
 
 `Button`(variant, loading) · `FormField`(label, error, as) · `Loading`(message) · `ErrorState`(message, onRetry) ·
 `EmptyState`(message, action) · `StatusBadge`(status) · `StatusFilter`(value, onChange) · `SearchInput`(value, onChange) ·
 `StatCard`(label, value) · `PracticeCard`(practice) · `PracticeList`(practices) · `PracticeForm`(initialValues, onSubmit) ·
-`Toast`(message, type) · `Layout`(공통 헤더/네비게이션)
+`Toast`(message, type) · `WeeklyStaff`(days) · `RepertoireItem`(piece) · `Layout`(공통 헤더/네비게이션)
 
 **쪼갠 기준**: ① 두 군데 이상에서 쓰이는가 ② 데이터를 몰라도 props만으로 그릴 수 있는가.
 그래서 "데이터를 불러오는 일"은 페이지와 훅이, "그리는 일"은 컴포넌트가 맡습니다.
@@ -93,6 +104,7 @@ src/
 | --- | --- | --- |
 | 폼 입력값·검증 에러·제출 중 | `PracticeForm` | 폼 안에서만 쓰임 (controlled input) |
 | 목록/상세 데이터, 로딩, 에러 | `usePractices` / `usePracticeDetail` 훅 | 여러 페이지가 같은 흐름을 재사용 |
+| 회차 펼침 여부 | `RepertoireItem` | 곡마다 따로 열고 닫아야 하므로 각 곡 컴포넌트가 가짐 |
 | 진도 필터, 검색어 | `PracticeListPage` | 필터 버튼과 목록 둘 다 필요 → 공통 부모로 끌어올림 |
 | 테마, 알림 | Context (전역) | 페이지를 이동해도 유지되어야 함 |
 
@@ -105,6 +117,7 @@ src/
 3. 저장/삭제 성공 → 화면 하단 알림(토스트) 표시 후 페이지 이동
 4. 테마 버튼 클릭 → 전체 색상 라이트/다크 전환
 5. 제출 시작 → 버튼 비활성화 + 스피너 + "저장 중…"
+6. 레퍼토리 "회차 보기" 클릭 → 그 곡의 연습 기록 목록 펼침/접힘
 
 ## useEffect와 데이터 요청
 
@@ -118,11 +131,11 @@ src/
 | --- | --- | --- |
 | 화면 갱신 | `innerHTML`, `classList`로 DOM을 **직접** 수정 | state만 바꾸면 React가 화면을 **알아서** 다시 그림 |
 | 로딩/에러/빈 상태 | 함수 안에서 if문으로 HTML 문자열 교체 | `Loading`·`ErrorState`·`EmptyState` 컴포넌트로 통일 |
-| 페이지 | 한 페이지 + 스크롤 섹션 | React Router로 7개 라우트, 새로고침 없이 전환 |
+| 페이지 | 한 페이지 + 스크롤 섹션 | React Router로 8개 라우트, 새로고침 없이 전환 |
 | 데이터 | GitHub API **읽기만** | Firestore로 **등록/조회/수정/삭제** |
 | 다크모드 | 버튼 이벤트에서 직접 클래스 토글 | `ThemeContext` 전역 상태 → `data-theme` 반영 |
 
 ## 보너스 과제
 
 - **전역 상태**: `ThemeContext`(테마), `ToastContext`(알림)
-- **성능 최적화**: `useMemo`(필터 결과·통계 계산), `useCallback`(훅의 load 함수), `React.memo`(`PracticeCard`)
+- **성능 최적화**: `useMemo`(필터 결과·통계·레퍼토리 묶음 계산), `useCallback`(훅의 load 함수), `React.memo`(`PracticeCard`)
