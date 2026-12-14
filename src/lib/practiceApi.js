@@ -5,8 +5,8 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
-  getDocs,
+  getDocFromServer,
+  getDocsFromServer,
   serverTimestamp,
   updateDoc,
 } from 'firebase/firestore'
@@ -21,6 +21,18 @@ function ensureDb() {
   return db
 }
 
+// 쓰기 요청은 네트워크가 끊기면 응답 없이 계속 기다린다.
+// 10초 안에 끝나지 않으면 실패로 보고 오류를 던져, 폼이 "저장 중…"에 멈추지 않게 한다.
+const TIMEOUT_MS = 10000
+function withTimeout(promise) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('서버 응답이 없습니다. 네트워크를 확인하세요.')), TIMEOUT_MS),
+    ),
+  ])
+}
+
 // Firestore 문서 → 화면에서 쓰기 좋은 평범한 객체 { id, title, ... }
 function toPractice(snapshot) {
   const { createdAt, ...data } = snapshot.data()
@@ -28,7 +40,9 @@ function toPractice(snapshot) {
 }
 
 export async function fetchPractices() {
-  const snap = await getDocs(collection(ensureDb(), COLLECTION))
+  // getDocs는 서버에 닿지 못하면 빈 캐시를 돌려줘 "기록 없음"처럼 보인다.
+  // FromServer 버전은 서버에서 못 받으면 오류를 던지므로 ErrorState가 제대로 뜬다.
+  const snap = await getDocsFromServer(collection(ensureDb(), COLLECTION))
   // 최신 날짜 먼저, 같은 날짜면 나중에 만든 것 먼저
   return snap.docs
     .map(toPractice)
@@ -39,23 +53,25 @@ export async function fetchPractices() {
 }
 
 export async function fetchPractice(id) {
-  const snap = await getDoc(doc(ensureDb(), COLLECTION, id))
+  const snap = await getDocFromServer(doc(ensureDb(), COLLECTION, id))
   return snap.exists() ? toPractice(snap) : null // 없으면 null
 }
 
 export async function createPractice(values) {
-  const ref = await addDoc(collection(ensureDb(), COLLECTION), {
-    ...values,
-    createdAt: serverTimestamp(),
-  })
+  const ref = await withTimeout(
+    addDoc(collection(ensureDb(), COLLECTION), {
+      ...values,
+      createdAt: serverTimestamp(),
+    }),
+  )
   return { id: ref.id, ...values }
 }
 
 export async function updatePractice(id, values) {
-  await updateDoc(doc(ensureDb(), COLLECTION, id), values)
+  await withTimeout(updateDoc(doc(ensureDb(), COLLECTION, id), values))
   return { id, ...values }
 }
 
 export async function deletePractice(id) {
-  await deleteDoc(doc(ensureDb(), COLLECTION, id))
+  await withTimeout(deleteDoc(doc(ensureDb(), COLLECTION, id)))
 }

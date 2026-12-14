@@ -85,18 +85,20 @@ Firebase 콘솔에서 Firestore Database를 만든 뒤, **규칙(Rules)** 탭에
 ```
 src/
 ├─ pages/        # 라우트 하나 = 페이지 하나 (데이터를 불러오고 화면을 조립)
-├─ components/   # 재사용 UI 컴포넌트 (props로만 동작)
+├─ components/   # 재사용 UI 컴포넌트 (Layout을 뺀 16개는 props로 동작)
 ├─ hooks/        # 커스텀 훅: usePractices, usePracticeDetail
 ├─ lib/          # Firebase 연결, API 함수, 검증/포맷 같은 순수 함수
 └─ context/      # 전역 상태: 테마, 알림(토스트)
 ```
 
-### 재사용 컴포넌트 (17개)
+### 재사용 컴포넌트 (props로 표시나 동작이 달라지는 16개 + 공통 레이아웃 1개)
 
 `Button`(variant, loading) · `FormField`(label, error, as) · `Loading`(message) · `ErrorState`(message, onRetry) ·
 `EmptyState`(message, action) · `StatusBadge`(status) · `StatusFilter`(value, onChange) · `SearchInput`(value, onChange) ·
 `StatCard`(label, value) · `PracticeCard`(practice) · `PracticeList`(practices) · `PracticeForm`(initialValues, onSubmit) ·
-`Toast`(message, type) · `WeeklyStaff`(days) · `QuoteBlock`(quotes) · `RepertoireItem`(piece) · `Layout`(공통 헤더/네비게이션)
+`Toast`(message, type) · `WeeklyStaff`(days) · `QuoteBlock`(quotes) · `RepertoireItem`(piece)
+
+공통 레이아웃: `Layout`(props 없음. 헤더·네비게이션·건반 띠를 그리고 `<Outlet />` 자리에 각 페이지를 표시)
 
 **쪼갠 기준**: ① 두 군데 이상에서 쓰이는가 ② 데이터를 몰라도 props만으로 그릴 수 있는가.
 그래서 "데이터를 불러오는 일"은 페이지와 훅이, "그리는 일"은 컴포넌트가 맡습니다.
