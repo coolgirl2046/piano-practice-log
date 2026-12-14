@@ -22,13 +22,14 @@ function ensureDb() {
 }
 
 // 쓰기 요청은 네트워크가 끊기면 응답 없이 계속 기다린다.
-// 10초 안에 끝나지 않으면 실패로 보고 오류를 던져, 폼이 "저장 중…"에 멈추지 않게 한다.
+// 10초 안에 응답이 없으면 시간 초과 안내를 던져, 폼이 "저장 중…"에 멈추지 않게 한다.
+// (요청 자체는 Firestore가 보관했다가 연결이 돌아오면 늦게 반영될 수 있다)
 const TIMEOUT_MS = 10000
 function withTimeout(promise) {
   return Promise.race([
     promise,
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('서버 응답이 없습니다. 네트워크를 확인하세요.')), TIMEOUT_MS),
+      setTimeout(() => reject(new Error('10초 안에 서버 응답을 확인하지 못했습니다. 목록에서 반영 여부를 확인한 뒤 다시 시도하세요.')), TIMEOUT_MS),
     ),
   ])
 }
