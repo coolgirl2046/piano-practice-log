@@ -231,3 +231,10 @@ a { color: inherit; }
 .quote__source { font-size: 0.8rem; }
 .quote__next { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.7rem; font: inherit; font-size: 0.8rem; color: var(--accent); cursor: pointer; }
 .quote__next:hover { border-color: var(--accent); }
+
+/* 연습 노트: 악보 여백의 연필 메모 느낌 (명언과 다르게) */
+.quote--note { position: relative; max-width: 46rem; padding: 0.9rem 1.1rem 0.8rem 1.25rem; border-left: 3px solid var(--text); background: var(--bg); border-radius: 0 8px 8px 0; }
+.note__tag { margin: 0 0 0.35rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+.note__category { font-weight: 500; letter-spacing: 0; }
+.note__text { margin: 0; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; font-size: clamp(1.15rem, 2.4vw, 1.45rem); line-height: 1.6; word-break: keep-all; }
+.quote--note .quote__author { margin-top: 0.5rem; }
