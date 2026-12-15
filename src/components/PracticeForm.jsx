@@ -54,7 +54,7 @@ export default function PracticeForm({ initialValues = EMPTY_FORM, submitLabel =
       <p className="form__preview" aria-live="polite">
         {minutesNum > 0 ? `= ${formatMinutes(minutesNum)}` : '연습 시간을 입력하면 여기에 환산돼요.'}
       </p>
-      <FormField label="메모" name="memo" as="textarea" value={values.memo} onChange={handleChange} placeholder="오늘 연습한 구간, 어려웠던 점 등" />
+      <FormField label="메모" name="memo" as="textarea" value={values.memo} onChange={handleChange} error={errors.memo} placeholder="오늘 연습한 구간, 어려웠던 점 등" />
       <div className="form__actions">
         {onCancel && (
           <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>

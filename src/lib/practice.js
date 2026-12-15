@@ -25,15 +25,19 @@ export const EMPTY_FORM = {
 }
 
 // 폼 값 → 에러 메시지 객체. 비어 있으면 통과
+// 같은 기준을 firestore.rules에서도 한 번 더 검사한다 (화면을 거치지 않은 요청 대비)
 export function validatePractice(values) {
   const errors = {}
   if (!values.title.trim()) errors.title = '곡명을 입력해 주세요.'
+  else if (values.title.trim().length > 100) errors.title = '곡명은 100자 이하로 입력해 주세요.'
   if (!values.composer.trim()) errors.composer = '작곡가를 입력해 주세요.'
+  else if (values.composer.trim().length > 100) errors.composer = '작곡가는 100자 이하로 입력해 주세요.'
   const m = Number(values.minutes)
   if (values.minutes === '' || Number.isNaN(m)) errors.minutes = '연습 시간을 숫자로 입력해 주세요.'
   else if (!Number.isInteger(m) || m <= 0) errors.minutes = '1분 이상의 정수로 입력해 주세요.'
   else if (m > 600) errors.minutes = '하루 600분(10시간) 이하로 입력해 주세요.'
   if (!values.practiced_on) errors.practiced_on = '날짜를 선택해 주세요.'
+  if (values.memo.trim().length > 1000) errors.memo = '메모는 1000자 이하로 입력해 주세요.'
   return errors
 }
 
